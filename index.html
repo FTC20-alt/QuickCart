@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>QuickCartKE — Prototype</title>
+  <style>
+    :root{--primary:#0ea5a0;--accent:#ef4444;--bg:#f8fafc;--card:#ffffff;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Arial; margin:0; background:var(--bg); color:#111}
+    header{background:linear-gradient(90deg,var(--primary),#06b6d4);color:white;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+    .logo{font-weight:700;font-size:20px;display:flex;gap:10px;align-items:center}
+    .logo .cartdot{background:white;color:var(--primary);padding:6px 10px;border-radius:8px;font-weight:700}
+    nav{display:flex;gap:14px;align-items:center}
+    .search{flex:1;margin:10px 20px}
+    .container{max-width:1100px;margin:20px auto;padding:0 16px}
+    .hero{display:flex;gap:18px;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(255,255,255,0.6),transparent);padding:20px;border-radius:12px}
+    .hero .left{max-width:680px}
+    .cta{display:inline-block;background:var(--primary);color:white;padding:10px 14px;border-radius:8px;text-decoration:none;margin-right:10px}
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+    .card{background:var(--card);border-radius:10px;padding:12px;box-shadow:0 6px 18px rgba(2,6,23,0.06);display:flex;flex-direction:column;gap:8px}
+    .card img{width:100%;height:140px;object-fit:cover;border-radius:8px}
+    .product-meta{display:flex;justify-content:space-between;align-items:center}
+    .btn{background:var(--primary);color:white;padding:8px 10px;border-radius:8px;border:none;cursor:pointer}
+    .secondary{background:transparent;border:1px solid #e5e7eb;color:var(--muted)}
+    .cart-btn{position:fixed;right:18px;bottom:18px;background:var(--primary);color:white;border-radius:50%;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 8px 20px rgba(2,6,23,0.15);cursor:pointer}
+    /* cart drawer */
+    .drawer{position:fixed;right:0;top:0;height:100%;width:380px;background:white;box-shadow:-12px 0 40px rgba(2,6,23,0.08);transform:translateX(100%);transition:transform .28s ease-in-out;display:flex;flex-direction:column}
+    .drawer.open{transform:translateX(0)}
+    .drawer .head{padding:18px;border-bottom:1px solid #f1f5f9;font-weight:700}
+    .drawer .body{padding:12px;flex:1;overflow:auto}
+    .drawer .foot{padding:14px;border-top:1px solid #f1f5f9}
+    .row{display:flex;gap:10px;align-items:center}
+    .muted{color:var(--muted);font-size:13px}
+    /* responsive */
+    @media (max-width:1000px){.grid{grid-template-columns:repeat(3,1fr)} }
+    @media (max-width:760px){header{flex-direction:column;align-items:flex-start} .grid{grid-template-columns:repeat(2,1fr)} .drawer{width:100%}}
+    @media (max-width:420px){.grid{grid-template-columns:1fr} .hero{flex-direction:column;align-items:flex-start}}
+    /* checkout modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:none;align-items:center;justify-content:center}
+    .modal{background:white;padding:18px;border-radius:10px;max-width:720px;width:94%}
+    .modal.open{display:flex}
+    input[type=text],input[type=tel],select{width:100%;padding:10px;border-radius:8px;border:1px solid #e6eef2}
+    .chip{background:#effcf6;color:#064e3b;padding:6px 8px;border-radius:999px;font-weight:600}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo"><div class="cartdot">QC</div><div>QuickCartKE</div></div>
+    <div style="flex:1;margin-left:18px">
+      <input placeholder="Search groceries, e.g., ugali flour" style="width:100%;padding:10px;border-radius:8px;border:none;max-width:720px" />
+    </div>
+    <nav>
+      <a href="#" style="color:white;text-decoration:none">Shop</a>
+      <a href="#" style="color:white;text-decoration:none">Delivery</a>
+      <a href="#" style="color:white;text-decoration:none">How it Works</a>
+      <a href="#" style="color:white;text-decoration:none">Login</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="left">
+        <h1 style="margin:0">Fresh groceries — delivered today</h1>
+        <p class="muted">Same‑day delivery to campus & nearby neighborhoods. Free delivery on orders KSh 1,500+.</p>
+        <div style="margin-top:10px">
+          <a class="cta" href="#shop" onclick="document.getElementById('shop').scrollIntoView()">Shop Fresh Produce</a>
+          <a class="secondary" style="padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--muted)" href="#">Schedule Delivery</a>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <div class="chip">Secure payments</div>
+          <div class="chip" style="background:#fef3c7;color:#92400e">Freshness guarantee</div>
+        </div>
+      </div>
+      <div style="min-width:240px;text-align:right">
+        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='160'><rect rx='12' width='100%' height='100%' fill='%23ffffff' stroke='%23e6eef2'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' font-family='Arial' font-size='18' fill='%23063'>QuickCartKE Mockup</text></svg>" alt="mockup" style="border-radius:10px;max-width:100%" />
+      </div>
+    </section>
+
+    <section style="margin-top:18px;display:flex;align-items:center;justify-content:space-between">
+      <h2 style="margin:0">Featured Products</h2>
+      <div class="muted">Sort: <select onchange="sortProducts(this.value)"><option value="popular">Popular</option><option value="price_asc">Price ↑</option><option value="price_desc">Price ↓</option></select></div>
+    </section>
+
+    <section id="shop" class="grid" aria-live="polite">
+      <!-- products inserted by JS -->
+    </section>
+
+  </main>
+
+  <button class="cart-btn" aria-label="Open cart" id="cartFloating">🛒<span id="cartCount" style="margin-left:6px;font-size:13px">0</span></button>
+
+  <aside class="drawer" id="cartDrawer" aria-hidden="true">
+    <div class="head">Your Cart</div>
+    <div class="body" id="cartBody">
+      <p class="muted">No items yet — add something tasty!</p>
+    </div>
+    <div class="foot">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px"><strong>Subtotal</strong><strong id="subtotal">KSh 0</strong></div>
+      <div style="display:flex;gap:8px"><button class="btn" onclick="openCheckout()">Proceed to Checkout</button><button class="secondary" onclick="toggleCart()">Continue shopping</button></div>
+    </div>
+  </aside>
+
+  <div class="modal-backdrop" id="checkoutModal">
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3>Checkout — Delivery & Payment</h3>
+      <div style="display:grid;grid-template-columns:1fr 280px;gap:12px;margin-top:10px">
+        <div>
+          <label>Name</label>
+          <input type="text" id="custName" placeholder="Your full name" />
+          <label style="margin-top:8px">Phone (M-PESA number)</label>
+          <input type="tel" id="custPhone" placeholder="07XXXXXXXX" />
+          <label style="margin-top:8px">Delivery Address</label>
+          <input type="text" id="custAddr" placeholder="Hostel / Room / House" />
+          <label style="margin-top:8px">Delivery Slot</label>
+          <select id="slot"><option>Today — 2pm to 4pm</option><option>Today — 4pm to 6pm</option><option>Tomorrow — Morning</option></select>
+          <div style="margin-top:12px">
+            <strong>Payment method</strong>
+            <div style="margin-top:8px;display:flex;gap:8px">
+              <label><input type="radio" name="pay" value="mpesa" checked> M-PESA (STK Push)</label>
+              <label><input type="radio" name="pay" value="card"> Card (mock)</label>
+              <label><input type="radio" name="pay" value="cod"> Cash on Delivery</label>
+            </div>
+          </div>
+        </div>
+        <div style="border-left:1px dashed #eef2f6;padding-left:12px">
+          <h4>Order Summary</h4>
+          <div id="summaryList" style="max-height:220px;overflow:auto"></div>
+          <div style="margin-top:10px"><div class="row" style="justify-content:space-between"><div class="muted">Delivery</div><div id="deliveryFee">KSh 120</div></div>
+          <div class="row" style="justify-content:space-between;margin-top:6px"><strong>Total</strong><strong id="orderTotal">KSh 0</strong></div></div>
+          <div style="margin-top:12px">
+            <button class="btn" onclick="simulatePay()">Pay / Place Order</button>
+            <button class="secondary" style="margin-left:8px" onclick="closeCheckout()">Cancel</button>
+          </div>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:10px">Note: This is a static prototype. M-PESA flow is simulated for demo purposes.</p>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      {id:1,name:'Kamba Maize Flour 2kg',price:320,unit:'2 kg',img:'https://images.unsplash.com/photo-1592928306317-1b3a9b8b1a4d?auto=format&fit=crop&w=600&q=60'},
+      {id:2,name:'Fresh Eggs (6)',price:200,unit:'6 eggs',img:'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=600&q=60'},
+      {id:3,name:'Sukuma Wiki (bunch)',price:50,unit:'bunch',img:'https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?auto=format&fit=crop&w=600&q=60'},
+      {id:4,name:'Unga (Flour) — 2kg',price:350,unit:'2 kg',img:'https://images.unsplash.com/photo-1604908177522-9b6d1c7aa9a8?auto=format&fit=crop&w=600&q=60'},
+      {id:5,name:'Milk (1L)',price:120,unit:'1 L',img:'https://images.unsplash.com/photo-1580910051077-2a46f3d8b9b6?auto=format&fit=crop&w=600&q=60'},
+      {id:6,name:'Chapati (pack)',price:80,unit:'pack',img:'https://images.unsplash.com/photo-1604908176943-6c8a3f2b6f1e?auto=format&fit=crop&w=600&q=60'},
+      {id:7,name:'Sugar 1kg',price:180,unit:'1 kg',img:'https://images.unsplash.com/photo-1612449363700-6b74f8d7e1c3?auto=format&fit=crop&w=600&q=60'},
+      {id:8,name:'Cooking Oil 2L',price:760,unit:'2 L',img:'https://images.unsplash.com/photo-1586201375761-83865001e8a0?auto=format&fit=crop&w=600&q=60'}
+    ];
+
+    const shop = document.getElementById('shop');
+    const cartFloating = document.getElementById('cartFloating');
+    const cartDrawer = document.getElementById('cartDrawer');
+    const cartBody = document.getElementById('cartBody');
+    const cartCountEl = document.getElementById('cartCount');
+    const subtotalEl = document.getElementById('subtotal');
+    const summaryList = document.getElementById('summaryList');
+    const orderTotalEl = document.getElementById('orderTotal');
+
+    let cart = {};
+
+    function renderProducts(list){
+      shop.innerHTML = '';
+      list.forEach(p=>{
+        const card = document.createElement('article'); card.className='card';
+        card.innerHTML = `
+          <img src="${p.img}" alt="${p.name}"/>
+          <div style="display:flex;justify-content:space-between;align-items:center"><div><strong>${p.name}</strong><div class='muted' style='font-size:13px'>${p.unit}</div></div><div><div style='font-weight:700'>KSh ${p.price}</div></div></div>
+          <p class='muted' style='margin:6px 0'>In stock • Deliver today</p>
+          <div style='display:flex;gap:8px;align-items:center;margin-top:auto'><input type='number' min='1' value='1' id='q-${p.id}' style='width:72px;padding:8px;border-radius:8px;border:1px solid #eef' /><button class='btn' onclick='addToCart(${p.id})'>Add to Cart</button></div>
+        `;
+        shop.appendChild(card);
+      });
+    }
+
+    function addToCart(id){
+      const qty = Number(document.getElementById('q-'+id).value);
+      const prod = products.find(x=>x.id===id);
+      if(!cart[id]) cart[id]={...prod,qty:0};
+      cart[id].qty += qty;
+      refreshCartUI();
+      openCart();
+    }
+
+    function refreshCartUI(){
+      const items = Object.values(cart);
+      cartBody.innerHTML='';
+      if(items.length===0){ cartBody.innerHTML='<p class="muted">No items yet — add something tasty!</p>'; }
+      items.forEach(it=>{
+        const el = document.createElement('div'); el.className='row'; el.style.justifyContent='space-between'; el.style.marginBottom='10px';
+        el.innerHTML = `<div style='display:flex;gap:8px;align-items:center'><img src='${it.img}' style='width:52px;height:52px;object-fit:cover;border-radius:6px' /><div><div style='font-weight:700'>${it.name}</div><div class='muted'>KSh ${it.price} • ${it.unit}</div></div></div><div style='text-align:right'><div>Qty: <input style="width:56px;padding:6px;border-radius:6px;border:1px solid #eef" type='number' value='${it.qty}' min='1' onchange='updateQty(${it.id},this.value)' /></div><div style='margin-top:6px'>KSh <span id='line-${it.id}'>${it.price*it.qty}</span></div><div style='margin-top:6px'><button class='secondary' onclick='removeItem(${it.id})'>Remove</button></div></div>`;
+        cartBody.appendChild(el);
+      });
+      const subtotal = items.reduce((s,i)=>s+i.price*i.qty,0);
+      subtotalEl.textContent = 'KSh '+subtotal;
+      cartCountEl.textContent = items.reduce((s,i)=>s+i.qty,0);
+    }
+
+    function updateQty(id,val){ cart[id].qty = Number(val); refreshCartUI(); }
+    function removeItem(id){ delete cart[id]; refreshCartUI(); }
+
+    function toggleCart(){ cartDrawer.classList.toggle('open'); cartDrawer.setAttribute('aria-hidden', !cartDrawer.classList.contains('open')) }
+    function openCart(){ if(!cartDrawer.classList.contains('open')) toggleCart(); }
+
+    cartFloating.addEventListener('click',()=>toggleCart());
+
+    function openCheckout(){
+      if(Object.keys(cart).length===0){ alert('Cart is empty — add products first'); return; }
+      // populate summary
+      summaryList.innerHTML='';
+      const items = Object.values(cart);
+      items.forEach(it=>{ const r = document.createElement('div'); r.className='row'; r.style.justifyContent='space-between'; r.style.marginBottom='8px'; r.innerHTML=`<div>${it.name} x ${it.qty}</div><div>KSh ${it.price*it.qty}</div>`; summaryList.appendChild(r); });
+      const subtotal = items.reduce((s,i)=>s+i.price*i.qty,0);
+      const delivery = 120;
+      orderTotalEl.textContent = 'KSh '+(subtotal+delivery);
+      document.getElementById('deliveryFee').textContent='KSh '+delivery;
+      document.getElementById('subtotal').textContent='KSh '+subtotal;
+      document.getElementById('checkoutModal').classList.add('open');
+      document.getElementById('checkoutModal').style.display='flex';
+    }
+
+    function closeCheckout(){ document.getElementById('checkoutModal').classList.remove('open'); document.getElementById('checkoutModal').style.display='none'; }
+
+    function simulatePay(){
+      const name = document.getElementById('custName').value || 'Customer';
+      const phone = document.getElementById('custPhone').value || '07XXXXXXXX';
+      // mock M-PESA STK push flow
+      const payMethod = document.querySelector('input[name=pay]:checked').value;
+      if(payMethod==='mpesa'){
+        alert('Simulating M-PESA STK Push to '+phone+' — enter PIN on phone (simulated).');
+        setTimeout(()=>{
+          alert('Payment confirmed (simulated). Order placed!\nOrder ref: QC'+Math.floor(Math.random()*90000+10000));
+          // clear cart
+          cart = {}; refreshCartUI(); closeCheckout(); toggleCart();
+        },1200);
+      } else if(payMethod==='card'){
+        alert('Card payment (mock) — payment processed (simulated).');
+        setTimeout(()=>{ alert('Order placed!'); cart={}; refreshCartUI(); closeCheckout(); toggleCart(); },800);
+      } else {
+        alert('Order placed with Cash on Delivery. Please prepare exact change.'); cart={}; refreshCartUI(); closeCheckout(); toggleCart(); }
+    }
+
+    function sortProducts(mode){
+      let sorted = [...products];
+      if(mode==='price_asc') sorted.sort((a,b)=>a.price-b.price);
+      if(mode==='price_desc') sorted.sort((a,b)=>b.price-a.price);
+      renderProducts(sorted);
+    }
+
+    function init(){ renderProducts(products); }
+    init();
+  </script>
+</body>
+</html>
